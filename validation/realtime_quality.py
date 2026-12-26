@@ -81,6 +81,8 @@ REALTIME = {"backend": "warp", "quality": "realtime"}
 EXACT_MARCH = {"realtime": {"cloud_stride": 0.0}}  # the realtime tier with the exact cloud march
 EXACT = {"backend": "warp", "quality": "exact", "jitter": "exact"}
 CONVERGED_STEPS = 2048
+# the realtime tier's known excess over a limit against the converged march: {(item, metric): bound}
+CONVERGED_EXCESS = {("still/limb_day/global", "de_p99"): 1.75}
 LOOKAHEAD = 6  # reference frames read ahead in threads while the GPU works
 
 
@@ -403,19 +405,22 @@ def main():
             "refs": a.converged.resolve().name, "steps": c.data["renderer"]["cloud_steps"],
             "passed": passed, "items_nearer_than_exact_by_mean_de": nearer,
             "realtime": own, "exact": exact}  # fmt: skip
-        if not a.items:
+        for r in own:
+            for name, (op, v) in r["verdict"][tier]["limits"].items():
+                if name in r["metrics"]:
+                    value = r["metrics"][name]
+                    checks[f"converged, {r['id']}: {name}"] = (
+                        value if op == "min" else abs(value), ">=" if op == "min" else "<=",
+                        CONVERGED_EXCESS.get((r["id"], name), v))  # fmt: skip
+        checks["converged: worst mean ΔE00"] = (max(map(de, own)), "<=", 0.3)
+        checks["converged: worst PSNR"] = (min(map(psnr, own)), ">=", 42)
+        if not a.items:  # counts over the whole suite
             checks["converged: items the realtime tier passes"] = (passed["realtime"], ">=", 25)
             checks["converged: more than the exact tier"] = (
                 passed["realtime"] - passed["exact"], ">=", 1)  # fmt: skip
             checks["converged: items nearer than the exact tier, mean ΔE00"] = (nearer, ">=", 21)
-            checks["converged: worst mean ΔE00"] = (max(map(de, own)), "<=", 0.3)
-            checks["converged: worst PSNR"] = (min(map(psnr, own)), ">=", 42)
-            missed = [r["metrics"].get("de_p99", r["metrics"].get("de_p99_worst")) for r in own
-                      if not r["verdict"][tier]["pass"]]  # fmt: skip
-            checks["converged: ΔE00 p99 where it misses a limit"] = (
-                max(missed, default=0.0), "<=", 1.75)  # fmt: skip
     claim = ("with the exact cloud march the realtime tier passes 'indistinguishable' "
-             "against the PyTorch renderer on 26 stills and clips")  # fmt: skip
+             f"against the PyTorch renderer on {len(results)} stills and clips")  # fmt: skip
     if a.converged is not None and not a.items:
         claim += ("; with its own, on 25 against the converged march, the exact tier's 64 steps "
                   "on 18 (README)")  # fmt: skip
