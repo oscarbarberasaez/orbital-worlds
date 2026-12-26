@@ -105,24 +105,30 @@ The data of 2026-09-22 behind the figures of the docs:
 | Folder | Files | Size | Manifest |
 |---|---|---|---|
 | inputs (`--data`, with GEOS-FP's means of 22:30 UTC, `geosfp/aer-20260922_2230.npz`, sha256 `07eb875c5639ec03968dae5bb59e7bd429d64fe8be86cbca32fa861ce7400096`, and of 10:30 UTC, `geosfp/aer-20260922_1030.npz`, sha256 `1833f0f25062287a00adcc2ef27a019286f2419286b536b83f0e1c4ba2f7f8fb`) | 103 405 | 7 GB | `SHA256SUMS` in the folder (its sha256 `4f01da2dd5087bb99ab20117bbaeccd86e7273f7b3500d3d301de6619da71192`) |
-| global product (`globe --at 2026-09-22T22:20:00Z`, with aerosol.npy, the NBAR land, the water and ice fractions and the night lights on the Black Marble's grid; built 2026-12-21) | 11 | 320 MB | `SHA256SUMS` in the folder (its sha256 `76665d7fabf224cf9d139c669dd566c42eb8b9a34f9e6a97874496d66b37ecff`) |
-| global product at the ISS photographs' time (`globe --at 2026-09-22T11:17:00Z`; built 2026-12-20) | 11 | 318 MB | `SHA256SUMS` in the folder (its sha256 `aa12ba3d3f13a62754464041be49812a59e6df9e8d9803373949c50105e87698`) |
-| tiled product (from the global product of 22:20, with the water fractions and an optional cirrus halo, τ0 0.06 and 25 km, that renders ignore by default; built 2026-12-21) | 3 203 | 17.6 GB | `SHA256SUMS` in the folder (its sha256 `b7ab74fc8b8604fcc1da5cd3b23133a0780348f3034dfcc1a223dec679d1ce6c`) |
-| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22.zip` (the global product of 22:20, built by this version) | 1 | 302 MB | sha256 `0a58b180059365767bed0441557f5aa21f4e2811311d976b113424755ca48335` |
-| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22T1117.zip` (the global product of 11:17, for `validation/iss_exposure.py`) | 1 | 299 MB | sha256 `54e571625f37f4eea494e0919649e28a77bcb50e86096b052891a939ce2bc0fc` |
+| global product (`globe --at 2026-09-22T22:20:00Z`, with aerosol.npy, the NBAR land, the water and ice fractions and the night lights on the Black Marble's grid; built 2026-12-26) | 11 | 320 MB | `SHA256SUMS` in the folder (its sha256 `6f50af4515a7f5eb2e1aa0ec612b46ec0e262610bac7ed7e20e27a38b185b4f9`) |
+| global product at the ISS photographs' time (`globe --at 2026-09-22T11:17:00Z`; built 2026-12-26) | 11 | 318 MB | `SHA256SUMS` in the folder (its sha256 `5b3c54aed3cc2e585e0d523ed9004df26913514ffe26669a0bc10461fa0de7e5`) |
+| tiled product (from the global product of 22:20, with the water fractions and an optional cirrus halo, τ0 0.06 and 25 km, that renders ignore by default; built 2026-12-26) | 3 203 | 17.6 GB | `SHA256SUMS` in the folder (its sha256 `43d42391a4b7d1d1de1312c8f854105b22b7ead1807abf1a73388920846d86a6`) |
+| [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0) `globe-2026-09-22.zip` (the global product of 22:20, built by this version) | 1 | 302 MB | sha256 `ac48274cff7b43b4c5b288bb1e3dc7a0e144ac0157dc73b6113cd3421c48a2be` |
+| [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0) `globe-2026-09-22T1117.zip` (the global product of 11:17, for `validation/iss_exposure.py`) | 1 | 298 MB | sha256 `4105c90f29e331eb0fdf86e36bce2aee8ab50d6f3ebab0eb23856b40b22e7a22` |
+| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22.zip` (its clouds cut along the coasts and over shallow seas, below) | 1 | 302 MB | sha256 `0a58b180059365767bed0441557f5aa21f4e2811311d976b113424755ca48335` |
+| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22T1117.zip` (the same at 11:17) | 1 | 299 MB | sha256 `54e571625f37f4eea494e0919649e28a77bcb50e86096b052891a939ce2bc0fc` |
 | [release v1.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0) `globe-2026-09-22.zip` | 1 | 282 MB | sha256 `fef87a456a0041fbe6442e6184124d09b04d6626b9d077c41acc34f663a44b2a` |
 
-The release's archives hold the two global products above with an `ATTRIBUTION.txt` and with
+The release v2.1.0's archives hold the two global products above with an `ATTRIBUTION.txt` and with
 the builder's folders in `globe.json` written as `<data>`, so their manifests differ from the
-folders' (sha256 `eb21fa534bf42253a5144da8de6bf4a57a2d9304f8a8259e10a7ccdc17cea50a` for 22:20
-and `44e48988f48178cbb71de3351657d4fa190c5404136782463f2426190d9bf552` for 11:17). The tiled
-product is not published: build it with `orbital-worlds tiles` (below).
+folders' (sha256 `7f78f60cb8a56e103c18efe6185094979da8d69feff06af064344734ace3dff6` for 22:20
+and `3bf0073f95a12451541814e0ad8f521eb02cd9c272890f604a949ca70b3f0ad6` for 11:17). They were built
+before the version's number changed: their `globe.json` says 2.0.0. The tiled product is not
+published: build it with `orbital-worlds tiles` (below).
 
-The release v2.0.0's global product is the one to start from. The release v1.0.0's still
-renders with this version, but it has no water fractions, no NBAR land and no aerosol of the
-day: the renderer takes their fallbacks (water told by its colour, the land Lambertian with
-GIBS's colour, the aerosol profile's 0.127 everywhere). Its `globe.json` shows that version
-1.0.0's `orbital-worlds globe` built it from the same input folders.
+The release v2.1.0's global product is the one to start from. The release v2.0.0's still renders,
+but its builder cut the clouds along the coasts and over seas shallower than 30 m, and put squares
+of sea ice on cloudy coasts far from any ice: over 6.6 % of the ice-free sea within 100 km of land
+the new product has clouds that it lacks. The release v1.0.0's renders too, but it has no water
+fractions, no NBAR land and no aerosol of the day: the renderer takes their fallbacks (water told
+by its colour, the land Lambertian with GIBS's colour, the aerosol profile's 0.127 everywhere).
+Its `globe.json` shows that version 1.0.0's `orbital-worlds globe` built it from the same input
+folders.
 
 ## Building the products
 

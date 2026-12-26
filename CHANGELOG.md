@@ -4,7 +4,12 @@ All notable changes to orbital-worlds. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-26
+
+The project takes a new name, orbital-worlds, and two new worlds, the Moon and Mars. The Earth's
+clouds come back along the coasts and over shallow seas: the products of 2026-09-22 are built
+again and published with this version, and any other must be built again to have them. Several
+cameras draw one scene, and the engines' steps are faster.
 
 ### Added
 
@@ -278,5 +283,6 @@ First public release:
 - the camera's exposure checked against 35 ISS photographs;
 - the Blender, MuJoCo and Isaac Sim examples.
 
+[2.1.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0

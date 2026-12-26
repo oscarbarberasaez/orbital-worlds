@@ -41,10 +41,10 @@ for its image), by the engine and the view:
 [Choosing a preset](docs/assets.md#choosing-a-preset) and
 [Fastest setup](docs/assets.md#fastest-setup-native-server-sharedmemory-and-pipelining).
 
-[![A whole low orbit in one minute](docs/images/orbit_poster.jpg)](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/orbit_1min_1080p60.mp4)
+[![A whole low orbit in one minute](docs/images/orbit_poster.jpg)](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/orbit_1min_1080p60.mp4)
 
 *A whole orbit at 420 km and 50° of inclination in one minute (1080p, 60 fps,
-[orbit_1min_1080p60.mp4](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/orbit_1min_1080p60.mp4), 38 MB, in the release v2.0.0): the clouds of
+[orbit_1min_1080p60.mp4](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/orbit_1min_1080p60.mp4), 38 MB, in the release v2.1.0): the clouds of
 2026-09-22 at the imagery's full ~490 m wherever the camera looks, the dusk, the night side
 lit by the Moon with its cities, the sunrise. Rendered with `examples/render_orbit.py`.*
 
@@ -126,20 +126,21 @@ otherwise they run eagerly (`ORBITAL_WORLDS_COMPILE=0|1` forces it).
 To see a first image without downloading or building the data (no extra needed), take the
 global product of 2026-09-22 (~2.6 km, built by this version with
 `globe --at 2026-09-22T22:20:00Z`: the water fractions, the NBAR land and the day's aerosol)
-from the [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0)
+from the [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0)
 (302 MB; its SHA-256 is in docs/data.md):
 
-    curl -LO https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/globe-2026-09-22.zip
+    curl -LO https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/globe-2026-09-22.zip
     unzip globe-2026-09-22.zip
     echo '{"over": [30, -165, 3000e3], "look_at": [15, -140], "width": 1920, "height": 1080, "hfov_deg": 50}' > camera.json
     orbital-worlds render --globe globe-2026-09-22 --camera camera.json --utc 2026-09-22T22:30:00Z --output pacific.png
 
 That is the Pacific from 3000 km. At ~2.6 km the global product suits views from that high;
 from a low orbit it blurs, and the tiled product or a patch (below) give the ground its ~490 m.
-The archive carries the attribution of its sources (`ATTRIBUTION.txt`). The archive of the
-release v1.0.0 still renders, but with the fallbacks of a product without them: water told by
-its colour, Lambertian land with GIBS's colour, the aerosol profile everywhere. The sections
-below build the same product, and the full-resolution ones, for any date.
+The archive carries the attribution of its sources (`ATTRIBUTION.txt`). The archives of the
+earlier releases still render: in the release v2.0.0's the clouds are cut along the coasts and over
+shallow seas, and the release v1.0.0's takes the fallbacks of a product without water fractions,
+NBAR land and aerosol: water told by its colour, Lambertian land with GIBS's colour, the aerosol
+profile everywhere. The sections below build the same product, and the full-resolution ones, for any date.
 
 ## Data
 
