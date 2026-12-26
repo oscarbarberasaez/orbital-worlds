@@ -81,6 +81,8 @@ cameras draw one scene, and the engines' steps are faster.
     environment maps take it too.
   - At 1080p with one ray a pixel the radiance's kernel takes 33 to 64 % less, and its mean error
     against the converged march falls by 48 to 73 % (0.32-0.46 levels of 255 to 0.12-0.18).
+  - On 26 stills and clips against the converged march it passes the strictest tier of
+    `validation/realtime_quality.py` in 25, the 64 steps of the exact tier in 18.
   - `RealtimeOptions(cloud_stride=0.0)` takes the exact march back; `quality="exact"` keeps it.
 - **Less work a frame of `production`, on the CPU and on the GPU, and less to read for a patch**, the
   Earth's images the same to the bit:

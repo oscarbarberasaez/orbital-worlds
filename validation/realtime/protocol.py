@@ -8,6 +8,7 @@ Stills: `reset()`, then the frame. Clips: `reset()`, then each frame in order, w
 `prefetch` frames ahead (the item's; 8, as examples/render_orbit.py) prefetched before it.
 """
 
+import gc
 import time
 
 import torch
@@ -22,15 +23,18 @@ REFERENCE_CHUNK = 1920 * 1080
 
 class Candidate:
     """`EarthRenderer` with the reference's settings; `jitter_seed`: the clouds' sample jitter
-    (the reference: the product's); the other keywords go to EarthRenderer (the realtime tier:
-    backend="warp", quality="realtime")."""
+    (the reference: the product's); `steps`: the exact cloud march's steps (the converged
+    reference: many; default the product's); the other keywords go to EarthRenderer (the
+    realtime tier: backend="warp", quality="realtime")."""
 
-    def __init__(self, globe, tiles=None, jitter_seed=None, **kwargs):
+    def __init__(self, globe, tiles=None, jitter_seed=None, steps=None, **kwargs):
         kw = dict(REFERENCE_RENDERER)
         kw.update(kwargs)
         self.renderer = EarthRenderer(globe, tiles=tiles, **kw)
         if jitter_seed is not None:
             self.renderer.globe.jitter_seed = int(jitter_seed)
+        if steps is not None:
+            self.renderer.globe.steps = int(steps)
 
     def reset(self):
         """Forget the tiled patch (each still and each clip starts from none)."""
@@ -67,6 +71,7 @@ class Candidates:
     def get(self, products):
         if products != self.key:
             self.current = None
+            gc.collect()
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
             tiles = self.tiles if products == "tiled" else None

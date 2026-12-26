@@ -278,11 +278,14 @@ The warp backend has two tiers, `quality=`:
   veil) is read bilinearly from a table of the exact march made for each frame, over the range of
   impact parameters and azimuths about the nadir the frame sees (256 x 64 per end), and the night's
   airglow from a table of 1024 impact parameters (it depends on nothing else). Both apply to a
-  camera above the air. Compared with the PyTorch renderer on 26 stills and clips (22 stills and 4
-  clips: day, night, terminator, limb, a moving camera), it passes the strictest tier of that
-  comparison, set from what separates two runs of the PyTorch renderer with different random draws:
-  mean ΔE00 ≤ 0.3, PSNR ≥ 42 dB, 95 % of the pixels within 2 levels of 8 bits, and limits on flicker
-  and on one-frame jumps (each relaxed where those two runs differ more).
+  camera above the air. Judged on 22 stills and 4 clips (day, night, terminator, limb, a moving
+  camera) against the exact march converged (2048 steps), it passes the strictest tier of the
+  comparison in 25 of the 26, and the 64 steps of the exact tier, PyTorch's, in 18: mean ΔE00 ≤ 0.3,
+  PSNR ≥ 42 dB, 95 % of the pixels within 2 levels of 8 bits, and limits on flicker and on one-frame
+  jumps (each relaxed where two runs of the PyTorch renderer with different random draws differ
+  more). The one it misses is the limb by day on the global product, in the 1 % of the pixels that
+  differ most (ΔE00 1.72 for a limit of 1.54; the exact tier, 1.74). With the exact march
+  (`cloud_stride=0`), what its tables change passes in all 26 against PyTorch.
   `orbital_worlds.fast.RealtimeOptions` holds its settings.
 
 From the command line, `orbital-worlds render` and `orbital-worlds serve` take `--backend

@@ -16,7 +16,8 @@ figure, as it is of what a user sees. The time: the least of 3 renders after one
 Claim (docs/model.md, "Rays at a fraction of the resolution"; README, the tiled product):
 against full resolution, 0.75 is 0.4-1.1 % of luminance per pixel on average (0.09-0.2 % over
 4 x 4 blocks); 0.5 is 0.7-1.9 % (0.2-0.5 % over 4 x 4 blocks), more at the limb's sharp edge;
-0.75 is 1.7 x and 0.5 is 3.1 x faster. Measured on 2026-12-21 on 2.0.0's products (on the
+0.75 is 1.7 x and 0.5 is 3.1 x faster. Measured on 2026-12-21 on 2.0.0's products, and the
+same on 2.1.0's on 2026-12-26 but for the speed at 0.5, 2.8 x on a busy machine (on the
 earlier ones of 2026-12-19, 0.3-0.9 % and 0.6-1.7 %). Each bound is the claim's upper figure to
 its last digit (1.1 % holds up to 1.15 %); the speed-up at 0.5 from 2.5 x, the time being the least
 drawn on a GPU that may be shared. Needs a CUDA GPU; ~1.5 min on an RTX 5080.

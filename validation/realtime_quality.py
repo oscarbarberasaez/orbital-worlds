@@ -1,7 +1,7 @@
 """The warp backend's realtime tier (`EarthRenderer(backend="warp", quality="realtime")`)
-against the PyTorch renderer on 26 items: 12 stills (1920 x 1080) with the global product, the
-10 low-orbit ones also with the tiled product, and 4 clips of 60 frames with the tiled product
-(the orbit of examples/render_orbit.py at the real speed over the day, the terminator and the
+against the PyTorch renderer, and its cloud march against the converged one, on 26 items:
+12 stills (1920 x 1080) with the global product, the 10 low-orbit ones also
+with the tiled product, and 4 clips of 60 frames with the tiled product (the orbit of examples/render_orbit.py at the real speed over the day, the terminator and the
 night, and at 1 s of orbit per frame across a change of the tiled patch). The views, the clips
 and what each stresses: validation/realtime/scenes.py.
 
@@ -21,15 +21,25 @@ the seed floor, the PyTorch renderer with another sample-jitter seed against the
 (item["seed_floor"]); a "max" limit becomes max(a, 1.5 x floor), a PSNR limit min(a, floor -
 3.5 dB). The "realtime" tier, looser, is reported beside it.
 
-Claim (README, "Backends and quality tiers"): the realtime tier passes the strictest tier of
-that comparison on the 26 items, mean ΔE00 <= 0.3, PSNR >= 42 dB, 95 % of the pixels within 2
-levels of 8 bits, and limits on flicker and on one-frame jumps (each relaxed where two runs of
-the PyTorch renderer differ more). Needs a CUDA GPU, warp-lang and opencv; ~1 min on an RTX
-5080 against an existing set (reading its 4 GB, all 26 items).
+Two comparisons, for the realtime tier has two approximations. Its tables of the air: with the
+exact cloud march (`RealtimeOptions(cloud_stride=0)`), against the PyTorch renderer. Its cloud
+march (since 2026-12-23) is another estimator, nearer the converged march than the 64 steps of
+the PyTorch renderer, whose own error it would be charged with: the tier as it is, and the exact
+tier beside it, against a converged reference (`--converged`: the exact tier with 2048 steps),
+with the same limits and seed floors.
+
+Claim (README, "Backends and quality tiers"): against the converged march the realtime tier
+passes the strictest tier on 25 of the 26 items (the limb by day on the global product: ΔE00 p99
+1.72 for a limit of 1.54), the exact tier's 64 steps on 18; mean ΔE00 <= 0.3 and PSNR >= 42 dB on
+all 26. With the exact march, 26 of 26 against PyTorch. Measured on 2026-12-26 on 2.1.0's
+products. (Against PyTorch's 64 steps the tier as it is passes 15 of 26, worst PSNR 35.9 dB.)
+Needs a CUDA GPU, warp-lang and opencv; ~5 min on an RTX 5080 against existing sets (of 4 GB
+each, all 26 items).
 
 Compare with an existing reference set:
 
-    python validation/realtime_quality.py --refs <set>/manifest.json [--globe G] [--tiles T]
+    python validation/realtime_quality.py --refs <set>/manifest.json [--converged <set2>]
+                                          [--globe G] [--tiles T]
                                           [--items 'still/*,seq/day'] [--renderer-kwargs J]
 
 The candidate must have the model the set was made with: a set made by --generate records its
@@ -43,6 +53,8 @@ the same items with seeds s + 1 ... s + N - 1; s + 1 is the seed floor, the othe
 and judged like a candidate (the thresholds must pass them):
 
     python validation/realtime_quality.py --generate <set> [--seeds 2] [--items ...]
+
+`--converged <set2>` makes the converged set in that folder the first time (~1.5 min, ~4 GB).
 
 (--globe and --tiles default to $ORBITAL_WORLDS_GLOBE and $ORBITAL_WORLDS_TILES, else the
 products named in the manifest.)
@@ -66,6 +78,9 @@ from orbital_worlds import look
 
 THRESHOLDS = Path(__file__).resolve().parent / "realtime" / "thresholds.json"
 REALTIME = {"backend": "warp", "quality": "realtime"}
+EXACT_MARCH = {"realtime": {"cloud_stride": 0.0}}  # the realtime tier with the exact cloud march
+EXACT = {"backend": "warp", "quality": "exact", "jitter": "exact"}
+CONVERGED_STEPS = 2048
 LOOKAHEAD = 6  # reference frames read ahead in threads while the GPU works
 
 
@@ -229,16 +244,17 @@ def make_item(cand, item, root, writer):
         f.result()
 
 
-def generate(root, globe, tiles, patterns, seeds, thresholds, extra):
+def generate(root, globe, tiles, patterns, seeds, thresholds, extra, steps=None):
     """Make the reference set in `root` (see the module), every renderer made with the
-    EarthRenderer keywords `extra`; returns the held-out seeds' results."""
+    EarthRenderer keywords `extra` and the cloud march's `steps` (default the product's);
+    returns the held-out seeds' results."""
     from fnmatch import fnmatch
 
     root.mkdir(parents=True, exist_ok=True)
     pats = [x for x in (patterns or "*").split(",") if x]
     items = [it for it in item_specs() if any(fnmatch(it["id"], q) for q in pats)]
     items.sort(key=lambda it: it["products"] != "global")
-    cands = Candidates(globe, tiles, **extra)
+    cands = Candidates(globe, tiles, steps=steps, **extra)
     with ThreadPoolExecutor(4) as writer:
         for item in items:
             t0 = time.perf_counter()
@@ -246,6 +262,7 @@ def generate(root, globe, tiles, patterns, seeds, thresholds, extra):
             print(f"reference {item['id']} ({time.perf_counter() - t0:.0f} s)", flush=True)
     seed = cands.current.renderer.globe.jitter_seed
     shading = cands.current.renderer.atmosphere.cloud_shading
+    cloud_steps = int(cands.current.renderer.globe.steps)
     cands = None
     head = {"format": "orbital-worlds quality references, version 1",
             "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -253,13 +270,13 @@ def generate(root, globe, tiles, patterns, seeds, thresholds, extra):
             "products": {"globe": str(globe), "tiles": str(tiles)},
             "renderer": {"EarthRenderer": {**REFERENCE_RENDERER, **extra},
                          "chunk": REFERENCE_CHUNK, "jitter_seed": seed,
-                         "cloud_shading": shading},
+                         "cloud_shading": shading, "cloud_steps": cloud_steps},
             "items": items}  # fmt: skip
     refs.write_json(root / "manifest.json", head)
     m = refs.Manifest(root / "manifest.json")
     held_out = {}
     for k in range(1, seeds):
-        others = Candidates(globe, tiles, jitter_seed=seed + k, **extra)
+        others = Candidates(globe, tiles, jitter_seed=seed + k, steps=steps, **extra)
         results = compare_all(m, m.data["items"], others, thresholds, f"seed {seed + k}")
         if k == 1:  # the seed floor
             by_id = {r["id"]: r for r in results}
@@ -284,6 +301,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--refs", type=Path, help="the manifest.json of a reference set")
     p.add_argument("--generate", type=Path, help="make a reference set in this folder first")
+    p.add_argument("--converged", type=Path,
+                   help="the folder of the converged set (made there if it has none): also judge "
+                        "the realtime tier's own cloud march")
     p.add_argument("--seeds", type=int, default=2,
                    help="with --generate: the reference's seed and N - 1 more (default 2)")
     p.add_argument("--globe", default=os.environ.get("ORBITAL_WORLDS_GLOBE"))
@@ -309,7 +329,8 @@ def main():
     globe = a.globe or m.data["products"]["globe"]
     tiles = a.tiles or m.data["products"]["tiles"]
     items = m.select(a.items)
-    cands = Candidates(globe, tiles, **REALTIME, **extra)
+    tables = {**REALTIME, **EXACT_MARCH, **extra}
+    cands = Candidates(globe, tiles, **tables)
     made_with = m.data.get("renderer", {}).get("cloud_shading")
     first = min(items, key=lambda it: it["products"] != "global")["products"]
     shading = cands.get(first).renderer.atmosphere.cloud_shading
@@ -319,7 +340,8 @@ def main():
     elif made_with != shading:
         p.error(f"the set was made with cloud_shading {made_with!r}, the candidate has "
                 f"{shading!r}: --renderer-kwargs")
-    results = compare_all(m, items, cands, thresholds, "realtime")
+    results = compare_all(m, items, cands, thresholds, "realtime, exact march")
+    cands = None
     tier = "indistinguishable"
     checks = {}
     for r in results:
@@ -339,9 +361,12 @@ def main():
     def psnr(r):
         return r["metrics"].get("psnr", r["metrics"].get("psnr_mean"))
 
+    def de(r):
+        return r["metrics"].get("de_mean", r["metrics"].get("de_mean_mean"))
+
     worst = min(results, key=psnr)
     numbers = {
-        "refs": a.refs.resolve().parent.name, "candidate": {**REALTIME, **extra},
+        "refs": a.refs.resolve().parent.name, "candidate": tables,
         "cloud_shading": {"candidate": shading, "references": made_with},
         "items": len(results),
         "passed": {t: sum(r["verdict"][t]["pass"] for r in results)
@@ -351,9 +376,41 @@ def main():
         "held_out_seeds": {str(s): {"passed": sum(r["verdict"][tier]["pass"] for r in rs),
                                     "of": len(rs)} for s, rs in held_out.items()},
     }  # fmt: skip
-    return report(a.name, "the realtime tier passes 'indistinguishable' against the PyTorch "
-                  "renderer on 26 stills and clips: mean ΔE00 <= 0.3, PSNR >= 42 dB, 95 % of "
-                  "pixels within 2 codes, flicker and pops, relaxed to the seed floor (README)",
+    if a.converged is not None:
+        path = a.converged / "manifest.json"
+        if not path.exists():
+            generate(a.converged, globe, tiles, a.items, 1, thresholds, {**EXACT, **extra},
+                     steps=CONVERGED_STEPS)  # fmt: skip
+        c = refs.Manifest(path)
+        floors = {it["id"]: it.get("seed_floor") for it in m.data["items"]}
+        against = c.select(a.items)
+        for it in against:  # the limits' relaxation: PyTorch's seeds, as above
+            it["seed_floor"] = floors[it["id"]]
+        own = compare_all(c, against, Candidates(globe, tiles, **REALTIME, **extra), thresholds,
+                          "realtime, converged reference")  # fmt: skip
+        exact = compare_all(c, against, Candidates(globe, tiles, **EXACT, **extra), thresholds,
+                            "exact, converged reference")  # fmt: skip
+        passed = {name: sum(r["verdict"][tier]["pass"] for r in rs)
+                  for name, rs in (("realtime", own), ("exact", exact))}  # fmt: skip
+        nearer = sum(de(r) < de(e) for r, e in zip(own, exact, strict=True))
+        numbers["converged"] = {
+            "refs": a.converged.resolve().name, "steps": c.data["renderer"]["cloud_steps"],
+            "passed": passed, "items_nearer_than_exact_by_mean_de": nearer,
+            "realtime": own, "exact": exact}  # fmt: skip
+        if not a.items:
+            checks["converged: items the realtime tier passes"] = (passed["realtime"], ">=", 25)
+            checks["converged: more than the exact tier"] = (
+                passed["realtime"] - passed["exact"], ">=", 1)  # fmt: skip
+            checks["converged: items nearer than the exact tier, mean ΔE00"] = (nearer, ">=", 21)
+            checks["converged: worst mean ΔE00"] = (max(map(de, own)), "<=", 0.3)
+            checks["converged: worst PSNR"] = (min(map(psnr, own)), ">=", 42)
+            missed = [r["metrics"]["de_p99"] for r in own
+                      if not r["verdict"][tier]["pass"] and "de_p99" in r["metrics"]]  # fmt: skip
+            checks["converged: ΔE00 p99 where it misses a limit"] = (
+                max(missed, default=0.0), "<=", 1.75)  # fmt: skip
+    return report(a.name, "with the exact cloud march the realtime tier passes 'indistinguishable' "
+                  "against the PyTorch renderer on 26 stills and clips; with its own, on 25 "
+                  "against the converged march, the exact tier's 64 steps on 18 (README)",
                   checks, numbers, time.time() - t0)
 
 

@@ -16,8 +16,8 @@ Claim (docs/model.md, "Validation against ISS photographs"; README, "Exposure"):
 the settings span 1.66 stops; one response for all (gamma 0.83) leaves the photos' offsets a
 standard deviation of 0.13 stops, each scene held out 0.19; the fitted 18 % grey 0.9 stop below
 the standard output sensitivity's (CIPA DC-004, after ISO 12232). Measured on 2026-12-21 on
-2.0.0's product built at 11:17 (gamma 0.83, 18 % grey -0.933 stop, the spreads 0.127 / 0.19),
-with the poses kept in validation/iss_poses.json (`--search-poses` finds them again: on the
+2.0.0's product built at 11:17, and the same on 2.1.0's on 2026-12-26 (gamma 0.83,
+18 % grey -0.933 stop, the spreads 0.127 / 0.19), with the poses kept in validation/iss_poses.json (`--search-poses` finds them again: on the
 Levant's hazy frames the search is fragile, correlation 0.07-0.15, and on v11 it lands up to 8.5
 deg away, which widens the spreads to 0.149 / 0.227). On 2026-12-19, on a product built before
 2.0.0's last changes to the water and the camera, gamma was 0.882, the grey -0.912 stop and the
