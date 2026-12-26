@@ -4,7 +4,12 @@ All notable changes to orbital-worlds. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-26
+
+The project takes a new name, orbital-worlds, and two new worlds, the Moon and Mars. The Earth's
+clouds come back along the coasts and over shallow seas: the products of 2026-09-22 are built
+again and published with this version, and any other must be built again to have them. Several
+cameras draw one scene, and the engines' steps are faster.
 
 ### Added
 
@@ -85,6 +90,8 @@ All notable changes to orbital-worlds. The format follows
     environment maps take it too.
   - At 1080p with one ray a pixel the radiance's kernel takes 33 to 64 % less, and its mean error
     against the converged march falls by 48 to 73 % (0.32-0.46 levels of 255 to 0.12-0.18).
+  - On 26 stills and clips against the converged march it passes the strictest tier of
+    `validation/realtime_quality.py` in 25, the 64 steps of the exact tier in 18.
   - `RealtimeOptions(cloud_stride=0.0)` takes the exact march back; `quality="exact"` keeps it.
 - **Less work a frame of `production`, on the CPU and on the GPU, and less to read for a patch**, the
   Earth's images the same to the bit:
@@ -120,6 +127,21 @@ All notable changes to orbital-worlds. The format follows
 - On Windows, the server and the engine's process ask not to be slowed down as background work
   ("HighQoS"): without a window in the foreground, Windows may run them on a hybrid CPU's
   efficiency cores.
+
+### Fixed
+
+- **Clouds cut along the coasts and over shallow seas.** The builders took the brightest tenth of each
+  8 km of sea shallower than 30 m for its floor, and a cloud deck over it went with it: decks ended
+  at the coast in a black ribbon, and off the Netherlands or on the Bahamas most of them was gone.
+  What is taken off is now at most what the month's clear days show there (docs/data.md). Products
+  must be built again to have it.
+- **Squares of sea ice at cloudy coasts far from any ice**, each a hole in the clouds: MODIS's ice
+  now counts only within 100 km of ice in the microwaves' analysis. Products must be built again.
+- **Isaac Sim: the Earth's light on satellites that bring a dome light of their own**, as Blender's
+  USD export adds (`env_light`, its world). RTX draws one dome light, the model's took the place of
+  the Earth's, and the satellite was lit by the Sun alone, with black shadows. The example leaves
+  the models' dome lights out, and stops with an error when the Earth's does not light the scene
+  (it only warned).
 
 ## [2.0.0] - 2026-12-21
 
@@ -272,5 +294,6 @@ First public release:
 - the camera's exposure checked against 35 ISS photographs;
 - the Blender, MuJoCo and Isaac Sim examples.
 
+[2.1.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0

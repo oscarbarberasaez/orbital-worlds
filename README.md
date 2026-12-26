@@ -34,17 +34,17 @@ The renderer works in absolute radiometric units tied to the light of your scene
 and the rendered object share one exposure. On an RTX 5080 it renders a 1080p view in
 ~0.2–0.6 s with PyTorch, and in ~12–29 ms with its optional NVIDIA Warp kernel, within a GPU
 memory budget you choose. Behind an engine's satellite at 1080p with the native server on
-Windows, SharedMemory and 1-frame pipelining, it sustains ~41–73 frames a second in
-`--preset iterate` and ~27–38 in `--preset production` across MuJoCo, Blender and Isaac Sim
-when the steps are given in advance, and ~31–71 and ~19–37 in a closed loop (each step waiting
-for its image):
+Windows, SharedMemory and 1-frame pipelining, it sustains ~37–97 frames a second in
+`--preset iterate` and ~34–84 in `--preset production` across MuJoCo, Blender and Isaac Sim
+when the steps are given in advance, and ~26–88 and ~25–81 in a closed loop (each step waiting
+for its image), by the engine and the view:
 [Choosing a preset](docs/assets.md#choosing-a-preset) and
 [Fastest setup](docs/assets.md#fastest-setup-native-server-sharedmemory-and-pipelining).
 
-[![A whole low orbit in one minute](docs/images/orbit_poster.jpg)](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/orbit_1min_1080p60.mp4)
+[![A whole low orbit in one minute](docs/images/orbit_poster.jpg)](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/orbit_1min_1080p60.mp4)
 
 *A whole orbit at 420 km and 50° of inclination in one minute (1080p, 60 fps,
-[orbit_1min_1080p60.mp4](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/orbit_1min_1080p60.mp4), 38 MB, in the release v2.0.0): the clouds of
+[orbit_1min_1080p60.mp4](https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/orbit_1min_1080p60.mp4), 38 MB, in the release v2.1.0): the clouds of
 2026-09-22 at the imagery's full ~490 m wherever the camera looks, the dusk, the night side
 lit by the Moon with its cities, the sunrise. Rendered with `examples/render_orbit.py`.*
 
@@ -126,20 +126,21 @@ otherwise they run eagerly (`ORBITAL_WORLDS_COMPILE=0|1` forces it).
 To see a first image without downloading or building the data (no extra needed), take the
 global product of 2026-09-22 (~2.6 km, built by this version with
 `globe --at 2026-09-22T22:20:00Z`: the water fractions, the NBAR land and the day's aerosol)
-from the [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0)
+from the [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0)
 (302 MB; its SHA-256 is in docs/data.md):
 
-    curl -LO https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.0.0/globe-2026-09-22.zip
+    curl -LO https://github.com/oscarbarberasaez/orbital-worlds/releases/download/v2.1.0/globe-2026-09-22.zip
     unzip globe-2026-09-22.zip
     echo '{"over": [30, -165, 3000e3], "look_at": [15, -140], "width": 1920, "height": 1080, "hfov_deg": 50}' > camera.json
     orbital-worlds render --globe globe-2026-09-22 --camera camera.json --utc 2026-09-22T22:30:00Z --output pacific.png
 
 That is the Pacific from 3000 km. At ~2.6 km the global product suits views from that high;
 from a low orbit it blurs, and the tiled product or a patch (below) give the ground its ~490 m.
-The archive carries the attribution of its sources (`ATTRIBUTION.txt`). The archive of the
-release v1.0.0 still renders, but with the fallbacks of a product without them: water told by
-its colour, Lambertian land with GIBS's colour, the aerosol profile everywhere. The sections
-below build the same product, and the full-resolution ones, for any date.
+The archive carries the attribution of its sources (`ATTRIBUTION.txt`). The archives of the
+earlier releases still render: in the release v2.0.0's the clouds are cut along the coasts and over
+shallow seas, and the release v1.0.0's takes the fallbacks of a product without water fractions,
+NBAR land and aerosol: water told by its colour, Lambertian land with GIBS's colour, the aerosol
+profile everywhere. The sections below build the same product, and the full-resolution ones, for any date.
 
 ## Data
 
@@ -280,11 +281,14 @@ The warp backend has two tiers, `quality=`:
   veil) is read bilinearly from a table of the exact march made for each frame, over the range of
   impact parameters and azimuths about the nadir the frame sees (256 x 64 per end), and the night's
   airglow from a table of 1024 impact parameters (it depends on nothing else). Both apply to a
-  camera above the air. Compared with the PyTorch renderer on 26 stills and clips (22 stills and 4
-  clips: day, night, terminator, limb, a moving camera), it passes the strictest tier of that
-  comparison, set from what separates two runs of the PyTorch renderer with different random draws:
-  mean ΔE00 ≤ 0.3, PSNR ≥ 42 dB, 95 % of the pixels within 2 levels of 8 bits, and limits on flicker
-  and on one-frame jumps (each relaxed where those two runs differ more).
+  camera above the air. Judged on 22 stills and 4 clips (day, night, terminator, limb, a moving
+  camera) against the exact march converged (2048 steps), it passes the strictest tier of the
+  comparison in 25 of the 26, and the 64 steps of the exact tier, PyTorch's, in 18: mean ΔE00 ≤ 0.3,
+  PSNR ≥ 42 dB, 95 % of the pixels within 2 levels of 8 bits, and limits on flicker and on one-frame
+  jumps, each relaxed where two runs of the PyTorch renderer with different random draws differ
+  more (without that, 19 and 16). The one it misses is the limb by day on the global product, in the 1 % of the pixels that
+  differ most (ΔE00 1.72 for a limit of 1.54; the exact tier, 1.74). With the exact march
+  (`cloud_stride=0`), what its tables change passes in all 26 against PyTorch.
   `orbital_worlds.fast.RealtimeOptions` holds its settings.
 
 From the command line, `orbital-worlds render` and `orbital-worlds serve` take `--backend

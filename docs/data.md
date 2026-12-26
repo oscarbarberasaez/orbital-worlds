@@ -20,7 +20,7 @@ date of your choice and build products from them:
 | VIIRS NOAA-20 Cloud Top Height and Cloud Optical Thickness (daily, level 6 of the "1km" set; CLDPROP_L2_VIIRS_NOAA20, doi:10.5067/VIIRS/CLDPROP_L2_VIIRS_NOAA20.011) | NASA EOSDIS GIBS | cirrus veil, texture of the cloud decks, glint test | NASA open data, as above |
 | ETOPO 2022 30 arc-second surface elevation (GeoTIFF, ~1.6 GB) | NOAA NCEI | relief shading of the land; inland water | CC0-1.0 (public domain dedication); cite doi:10.25921/fd45-gt74 |
 | Two-line elements of NOAA-21, NOAA-20 and S-NPP | CelesTrak | the seams between the passes of a daily mosaic | CelesTrak Usage Policy (https://celestrak.org/usage-policy.php; data from the US Space Force catalogue) |
-| MODIS Terra Sea Ice extent (GIBS's daily layer of the MOD29 L2 swaths, doi:10.5067/MODIS/MOD29.061; level 4, ~4 km) | NASA EOSDIS GIBS | sea ice seen under a clear sky: surface, not cloud; its reflectance on the day | NASA open data, as above |
+| MODIS Terra Sea Ice extent (GIBS's daily layer of the MOD29 L2 swaths, doi:10.5067/MODIS/MOD29.061; level 4, ~4 km) | NASA EOSDIS GIBS | sea ice seen under a clear sky: surface, not cloud; its reflectance on the day (within 100 km of ice in the OSI SAF analysis, when downloaded) | NASA open data, as above |
 | OSI SAF sea-ice concentration OSI-401-d (daily, 10 km polar stereographic NetCDF, ~17 MB a day) | EUMETSAT OSI SAF (thredds.met.no) | sea ice under the clouds (passive microwaves) | CC BY 4.0; acknowledge "EUMETSAT OSI SAF", doi:10.15770/EUM_SAF_OSI_NRT_2004 (OSI SAF flags this SSMIS product's inputs as unstable and recommends the AMSR2 one, OSI-408-a) |
 | NOAA GFS analyses, 1°, u, v and geopotential height at 925–150 hPa and the wind 10 m above the ground, every 6 h around the date (byte ranges of the GRIB2 files, ~16 MB a day; no DOI: NCEI DSI 6174) | NOAA Open Data Dissemination on AWS (noaa-gfs-bdp-pds) | the wind that moves the clouds to a product's instant (`data.winds`, `data.advect`); the sea's roughness for the sun glint (wind10.npy) | NOAA open data; acknowledge "NOAA Global Forecast System"; decoding needs `eccodes` |
 | NASA GMAO GEOS-FP, 3-hourly means of the aerosol diagnostics (collection `tavg3_2d_aer_Nx`, 0.25° × 0.3125°): the total aerosol optical depth at 550 nm (`TOTEXTTAU`), its Ångström exponent 470–870 nm (`TOTANGSTR`) and the optical depths of sea salt, dust, sulphate, organic, black and brown carbon and nitrate (`SSEXTTAU`, `DUEXTTAU`, `SUEXTTAU`, `OCEXTTAU`, `BCEXTTAU`, `BREXTTAU`, `NIEXTTAU`; those of them the aggregate serves: since 2026-12-19 it no longer serves `BREXTTAU`, and the share is taken without it), the mean nearest the product's instant (eight or nine fields: ~27 MB fetched, 6 MB kept) | NASA NCCS OPeNDAP (`opendap.nccs.nasa.gov/dods/GEOS-5/fp/0.25_deg/assim/tavg3_2d_aer_Nx`, no account; one aggregate, from 2017-12-01 on 2026-12-19) | the air's aerosol of the day: each ray's profile scaled by the optical depth where it goes and its phase mixed by the share of continental species (`data.aerosol`, aerosol.npy) | NASA open data; keep the attribution "NASA GMAO, GEOS-FP" |
@@ -105,24 +105,30 @@ The data of 2026-09-22 behind the figures of the docs:
 | Folder | Files | Size | Manifest |
 |---|---|---|---|
 | inputs (`--data`, with GEOS-FP's means of 22:30 UTC, `geosfp/aer-20260922_2230.npz`, sha256 `07eb875c5639ec03968dae5bb59e7bd429d64fe8be86cbca32fa861ce7400096`, and of 10:30 UTC, `geosfp/aer-20260922_1030.npz`, sha256 `1833f0f25062287a00adcc2ef27a019286f2419286b536b83f0e1c4ba2f7f8fb`) | 103 405 | 7 GB | `SHA256SUMS` in the folder (its sha256 `4f01da2dd5087bb99ab20117bbaeccd86e7273f7b3500d3d301de6619da71192`) |
-| global product (`globe --at 2026-09-22T22:20:00Z`, with aerosol.npy, the NBAR land, the water and ice fractions and the night lights on the Black Marble's grid; built 2026-12-21) | 11 | 320 MB | `SHA256SUMS` in the folder (its sha256 `76665d7fabf224cf9d139c669dd566c42eb8b9a34f9e6a97874496d66b37ecff`) |
-| global product at the ISS photographs' time (`globe --at 2026-09-22T11:17:00Z`; built 2026-12-20) | 11 | 318 MB | `SHA256SUMS` in the folder (its sha256 `aa12ba3d3f13a62754464041be49812a59e6df9e8d9803373949c50105e87698`) |
-| tiled product (from the global product of 22:20, with the water fractions and an optional cirrus halo, τ0 0.06 and 25 km, that renders ignore by default; built 2026-12-21) | 3 203 | 17.6 GB | `SHA256SUMS` in the folder (its sha256 `b7ab74fc8b8604fcc1da5cd3b23133a0780348f3034dfcc1a223dec679d1ce6c`) |
-| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22.zip` (the global product of 22:20, built by this version) | 1 | 302 MB | sha256 `0a58b180059365767bed0441557f5aa21f4e2811311d976b113424755ca48335` |
-| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22T1117.zip` (the global product of 11:17, for `validation/iss_exposure.py`) | 1 | 299 MB | sha256 `54e571625f37f4eea494e0919649e28a77bcb50e86096b052891a939ce2bc0fc` |
+| global product (`globe --at 2026-09-22T22:20:00Z`, with aerosol.npy, the NBAR land, the water and ice fractions and the night lights on the Black Marble's grid; built 2026-12-26) | 11 | 320 MB | `SHA256SUMS` in the folder (its sha256 `6f50af4515a7f5eb2e1aa0ec612b46ec0e262610bac7ed7e20e27a38b185b4f9`) |
+| global product at the ISS photographs' time (`globe --at 2026-09-22T11:17:00Z`; built 2026-12-26) | 11 | 318 MB | `SHA256SUMS` in the folder (its sha256 `5b3c54aed3cc2e585e0d523ed9004df26913514ffe26669a0bc10461fa0de7e5`) |
+| tiled product (from the global product of 22:20, with the water fractions and an optional cirrus halo, τ0 0.06 and 25 km, that renders ignore by default; built 2026-12-26) | 3 203 | 17.6 GB | `SHA256SUMS` in the folder (its sha256 `43d42391a4b7d1d1de1312c8f854105b22b7ead1807abf1a73388920846d86a6`) |
+| [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0) `globe-2026-09-22.zip` (the global product of 22:20, built by this version) | 1 | 302 MB | sha256 `ac48274cff7b43b4c5b288bb1e3dc7a0e144ac0157dc73b6113cd3421c48a2be` |
+| [release v2.1.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.1.0) `globe-2026-09-22T1117.zip` (the global product of 11:17, for `validation/iss_exposure.py`) | 1 | 298 MB | sha256 `4105c90f29e331eb0fdf86e36bce2aee8ab50d6f3ebab0eb23856b40b22e7a22` |
+| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22.zip` (its clouds cut along the coasts and over shallow seas, below) | 1 | 302 MB | sha256 `0a58b180059365767bed0441557f5aa21f4e2811311d976b113424755ca48335` |
+| [release v2.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v2.0.0) `globe-2026-09-22T1117.zip` (the same at 11:17) | 1 | 299 MB | sha256 `54e571625f37f4eea494e0919649e28a77bcb50e86096b052891a939ce2bc0fc` |
 | [release v1.0.0](https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0) `globe-2026-09-22.zip` | 1 | 282 MB | sha256 `fef87a456a0041fbe6442e6184124d09b04d6626b9d077c41acc34f663a44b2a` |
 
-The release's archives hold the two global products above with an `ATTRIBUTION.txt` and with
+The release v2.1.0's archives hold the two global products above with an `ATTRIBUTION.txt` and with
 the builder's folders in `globe.json` written as `<data>`, so their manifests differ from the
-folders' (sha256 `eb21fa534bf42253a5144da8de6bf4a57a2d9304f8a8259e10a7ccdc17cea50a` for 22:20
-and `44e48988f48178cbb71de3351657d4fa190c5404136782463f2426190d9bf552` for 11:17). The tiled
-product is not published: build it with `orbital-worlds tiles` (below).
+folders' (sha256 `7f78f60cb8a56e103c18efe6185094979da8d69feff06af064344734ace3dff6` for 22:20
+and `3bf0073f95a12451541814e0ad8f521eb02cd9c272890f604a949ca70b3f0ad6` for 11:17). They were built
+before the version's number changed: their `globe.json` says 2.0.0. The tiled product is not
+published: build it with `orbital-worlds tiles` (below).
 
-The release v2.0.0's global product is the one to start from. The release v1.0.0's still
-renders with this version, but it has no water fractions, no NBAR land and no aerosol of the
-day: the renderer takes their fallbacks (water told by its colour, the land Lambertian with
-GIBS's colour, the aerosol profile's 0.127 everywhere). Its `globe.json` shows that version
-1.0.0's `orbital-worlds globe` built it from the same input folders.
+The release v2.1.0's global product is the one to start from. The release v2.0.0's still renders,
+but its builder cut the clouds along the coasts and over seas shallower than 30 m, and put squares
+of sea ice on cloudy coasts far from any ice: over 6.6 % of the ice-free sea within 100 km of land
+the new product has clouds that it lacks. The release v1.0.0's renders too, but it has no water
+fractions, no NBAR land and no aerosol of the day: the renderer takes their fallbacks (water told
+by its colour, the land Lambertian with GIBS's colour, the aerosol profile's 0.127 everywhere).
+Its `globe.json` shows that version 1.0.0's `orbital-worlds globe` built it from the same input
+folders.
 
 ## Building the products
 
@@ -157,14 +163,22 @@ reflectance against its clear background, r = (R − Rb) / (1 − Rb):
 - over water, the background is a local low percentile plus the sun glint; over a sea floor
   shallower than 30 m (ETOPO's bathymetry, with `terrain`; reefs, atolls' rims, banks), grown
   by 1 km, the 90th percentile of the excess over that floor in blocks of 8 km is taken off as
-  well (`shallow_depth_m`, `shallow_block_km`, `shallow_percentile`): a reef is brighter than
+  well (`shallow_depth_m`, `shallow_block_km`, `shallow_percentile`), as far as the month's
+  clear days show that excess too within 1 km (over the day's background; without a composite,
+  or where it is cloudy, up to `shallow_level_max`, 0.1): a reef is brighter than
   the deep sea on every day and drew a white line along each atoll's ring. On the Maldives of
   2026-08-17 (Huvadhu, 0.6° S–1.6° N) the mean own reflectance over the shallow floor went
   from 0.031 (31 % of it above the renderer's cover threshold 0.03, 10 % above 0.08, where the
   cover is whole) to 0.005 (6 % and 1.4 %), against 8 % and 1.8 % on the deep water within
-  2 km; the 75th percentile left 16 % and 4.4 %, still a visible ring in the render. A cloud
-  crossing the reef keeps its excess over that level; one covering more than a tenth of the
-  floor in a block is dimmed;
+  2 km; the 75th percentile left 16 % and 4.4 %, still a visible ring in the render (figures of
+  the rule without the clear days' bound). A cloud crossing the reef keeps its excess over that
+  level. Until 2026-12-26 nothing bounded it: a deck over the whole block was its own floor, and
+  the clouds were cut along the coasts and at the 30 m line. On 2026-09-22, over the shallow
+  water within 2 km of deep water under a deck, the mean own reflectance is now 0.349 off the
+  Netherlands (0.009 before, 0.361 on the deep water beside it), 0.569 in the Marmara and the
+  Aegean (0.010; 0.573) and, on the 23rd, 0.340 in the northern Maldives (0.034; 0.380). Where
+  the deep water beside is clear, 2.4 % of the northern Maldives' shallow texels are above 0.03
+  (1.0 % before, 8.3 % without the rule);
 - over land, it is the clear-sky composite or the Blue Marble mapped onto the day, lifted by
   a smooth grey offset (`land_haze_max`, 0.03; the day's haze); the excess counts as cloud as
   far as it is grey (`land_cloud_test` "excess": its saturation 0.3–0.6), the earlier test of
