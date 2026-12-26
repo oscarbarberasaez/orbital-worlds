@@ -4,6 +4,20 @@ All notable changes to orbital-worlds. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **A camera's optics and sensor** on the GPU, for hundreds of environments in a step
+  (`orbital_worlds.sensor`, [docs/sensor.md](docs/sensor.md)): from the linear radiance to a sensor's
+  digital numbers, with motion blur, the lens' blur and stray light, shot, dark and read noise,
+  saturation and blooming, the ADC and an automatic exposure for each environment. Every stage has its
+  switch, and the noise depends on the seed, the environment, the episode and the step alone. 256
+  images of 256 x 256 take 7.3 - 10.5 ms on an RTX 5080. In a scene of several cameras each one says
+  whether it is a real camera (`compose(sensor=)`) or a view to look at, which stays as it was. The
+  stray light is the Sun's (`sun_seen`) and the sunlit Earth's, Moon's or Mars's out of the image
+  (`body_seen`, an estimate).
+
 ## [2.1.0] - 2026-12-26
 
 The project takes a new name, orbital-worlds, and two new worlds, the Moon and Mars. The Earth's
@@ -32,15 +46,6 @@ cameras draw one scene, and the engines' steps are faster.
     each other too. Four cameras of 1920 x 1080 that look the same way take 8.1 ms a step with
     `production`'s settings, one 7.9; turned 1 - 3° to each other, 17.9 (32.6 without it).
   - One camera draws the same images as before, to the bit.
-- **A camera's optics and sensor** on the GPU, for hundreds of environments in a step
-  (`orbital_worlds.sensor`, [docs/sensor.md](docs/sensor.md)): from the linear radiance to a sensor's
-  digital numbers, with motion blur, the lens' blur and stray light, shot, dark and read noise,
-  saturation and blooming, the ADC and an automatic exposure for each environment. Every stage has its
-  switch, and the noise depends on the seed, the environment, the episode and the step alone. 64
-  images of 256 x 256 take 1.4 - 2.3 ms on an RTX 5080. In a scene of several cameras each one says
-  whether it is a real camera (`compose(sensor=)`) or a view to look at, which stays as it was. The
-  stray light is the Sun's (`sun_seen`) and the sunlit Earth's, Moon's or Mars's out of the image
-  (`body_seen`, an estimate).
 - `EarthLightLoop(delay=)` and MuJoCo's `--environment-delay STEPS`: the steps from a map's
   request to its use, the same on every machine.
 
@@ -294,6 +299,7 @@ First public release:
 - the camera's exposure checked against 35 ISS photographs;
 - the Blender, MuJoCo and Isaac Sim examples.
 
+[Unreleased]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.1.0...HEAD
 [2.1.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0
