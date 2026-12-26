@@ -1,9 +1,9 @@
-"""The warp backend's realtime tier (`EarthRenderer(backend="warp", quality="realtime")`)
-against the PyTorch renderer, and its cloud march against the converged one, on 26 items:
-12 stills (1920 x 1080) with the global product, the 10 low-orbit ones also
-with the tiled product, and 4 clips of 60 frames with the tiled product (the orbit of examples/render_orbit.py at the real speed over the day, the terminator and the
-night, and at 1 s of orbit per frame across a change of the tiled patch). The views, the clips
-and what each stresses: validation/realtime/scenes.py.
+"""The warp backend's realtime tier (`EarthRenderer(backend="warp", quality="realtime")`) against
+the PyTorch renderer, and its cloud march against the converged one, on 26 items: 12 stills (1920
+x 1080) with the global product, the 10 low-orbit ones also with the tiled product, and 4 clips
+of 60 frames with the tiled product (the orbit of examples/render_orbit.py at the real speed over
+the day, the terminator and the night, and at 1 s of orbit per frame across a change of the tiled
+patch). The views, the clips and what each stresses: validation/realtime/scenes.py.
 
 Every candidate frame is encoded with the reference's white and white balance
 (validation/realtime/refs.py), so exposure can neither hide nor make a difference. The metrics
