@@ -47,7 +47,7 @@ cloud shading, and a different one is refused. The set of 2026-12-01 (refs_v2, m
 DISORT table became the default on 2026-12-18) records none and needs
 --renderer-kwargs '{"atmosphere": {"cloud_shading": "two_stream"}}'.
 
-Make a reference set with the PyTorch renderer (hours for all 26 items and ~4 GB; `--items` for
+Make a reference set with the PyTorch renderer (~6 min for all 26 items and ~4 GB; `--items` for
 a part), then compare with it. `--seeds N`: the reference with the product's jitter seed s, and
 the same items with seeds s + 1 ... s + N - 1; s + 1 is the seed floor, the others are held out
 and judged like a candidate (the thresholds must pass them):
@@ -382,8 +382,14 @@ def main():
             generate(a.converged, globe, tiles, a.items, 1, thresholds, {**EXACT, **extra},
                      steps=CONVERGED_STEPS)  # fmt: skip
         c = refs.Manifest(path)
+        made = c.data["renderer"]
+        if made.get("cloud_steps", 0) < CONVERGED_STEPS or made["cloud_shading"] != shading:
+            p.error(f"{path}: made with {made.get('cloud_steps')} steps and cloud_shading "
+                    f"{made['cloud_shading']!r}, not {CONVERGED_STEPS} and {shading!r}")
         floors = {it["id"]: it.get("seed_floor") for it in m.data["items"]}
         against = c.select(a.items)
+        if {it["id"] for it in against} != {it["id"] for it in items}:
+            p.error(f"{path} does not hold the same items as {a.refs}")
         for it in against:  # the limits' relaxation: PyTorch's seeds, as above
             it["seed_floor"] = floors[it["id"]]
         own = compare_all(c, against, Candidates(globe, tiles, **REALTIME, **extra), thresholds,
@@ -404,13 +410,16 @@ def main():
             checks["converged: items nearer than the exact tier, mean ΔE00"] = (nearer, ">=", 21)
             checks["converged: worst mean ΔE00"] = (max(map(de, own)), "<=", 0.3)
             checks["converged: worst PSNR"] = (min(map(psnr, own)), ">=", 42)
-            missed = [r["metrics"]["de_p99"] for r in own
-                      if not r["verdict"][tier]["pass"] and "de_p99" in r["metrics"]]  # fmt: skip
+            missed = [r["metrics"].get("de_p99", r["metrics"].get("de_p99_worst")) for r in own
+                      if not r["verdict"][tier]["pass"]]  # fmt: skip
             checks["converged: ΔE00 p99 where it misses a limit"] = (
                 max(missed, default=0.0), "<=", 1.75)  # fmt: skip
-    return report(a.name, "with the exact cloud march the realtime tier passes 'indistinguishable' "
-                  "against the PyTorch renderer on 26 stills and clips; with its own, on 25 "
-                  "against the converged march, the exact tier's 64 steps on 18 (README)",
+    claim = ("with the exact cloud march the realtime tier passes 'indistinguishable' "
+             "against the PyTorch renderer on 26 stills and clips")  # fmt: skip
+    if a.converged is not None and not a.items:
+        claim += ("; with its own, on 25 against the converged march, the exact tier's 64 steps "
+                  "on 18 (README)")  # fmt: skip
+    return report(a.name, claim,
                   checks, numbers, time.time() - t0)
 
 

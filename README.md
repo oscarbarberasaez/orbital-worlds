@@ -282,8 +282,8 @@ The warp backend has two tiers, `quality=`:
   camera) against the exact march converged (2048 steps), it passes the strictest tier of the
   comparison in 25 of the 26, and the 64 steps of the exact tier, PyTorch's, in 18: mean ΔE00 ≤ 0.3,
   PSNR ≥ 42 dB, 95 % of the pixels within 2 levels of 8 bits, and limits on flicker and on one-frame
-  jumps (each relaxed where two runs of the PyTorch renderer with different random draws differ
-  more). The one it misses is the limb by day on the global product, in the 1 % of the pixels that
+  jumps, each relaxed where two runs of the PyTorch renderer with different random draws differ
+  more (without that, 19 and 16). The one it misses is the limb by day on the global product, in the 1 % of the pixels that
   differ most (ΔE00 1.72 for a limit of 1.54; the exact tier, 1.74). With the exact march
   (`cloud_stride=0`), what its tables change passes in all 26 against PyTorch.
   `orbital_worlds.fast.RealtimeOptions` holds its settings.
