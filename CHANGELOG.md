@@ -4,7 +4,10 @@ All notable changes to orbital-worlds. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-26
+
+The camera's optics and sensor. The Earth, the Moon and Mars are drawn as in 2.1.0, and its products
+serve as they are: they stay in the release v2.1.0.
 
 ### Added
 
@@ -299,7 +302,7 @@ First public release:
 - the camera's exposure checked against 35 ISS photographs;
 - the Blender, MuJoCo and Isaac Sim examples.
 
-[Unreleased]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.1.0...HEAD
+[2.2.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/oscarbarberasaez/orbital-worlds/releases/tag/v1.0.0

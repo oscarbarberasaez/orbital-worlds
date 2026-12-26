@@ -31,7 +31,7 @@ def __getattr__(name):
         return value
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 __all__ = [
     "Atmosphere",
     "AutoExposure",
