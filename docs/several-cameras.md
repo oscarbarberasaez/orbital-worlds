@@ -117,8 +117,9 @@ answer["dn"], answer["sensor"]["exposure_s"]                # instead of "rgb" a
 
 `examples/several_cameras.py --wrist-sensor navcam` is that scene. The Earth is drawn and shared as
 before. A camera preset gives the size, the `K` and the sensor of each camera, none for an exterior
-one (`sensor=camera_preset("observer_1080p")` is the picture):
-[Cameras by name](sensor.md#cameras-by-name). The profiles, the camera's turn and the rest of the options: [sensor.md](sensor.md).
+one (`sensor=camera_preset("observer_1080p")` is the picture): [Cameras by
+name](sensor.md#cameras-by-name). The profiles, the camera's turn and the rest of the options:
+[sensor.md](sensor.md).
 
 ## With each engine
 
