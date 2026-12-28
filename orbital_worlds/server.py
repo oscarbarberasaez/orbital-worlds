@@ -129,7 +129,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .camera_presets import sensor_request
+from .camera_presets import SENSOR_KEYS, sensor_request
 
 PROTOCOL = 2
 # pixels the opaque part of the frame before is eroded by, for the "earth" that follows: the
@@ -991,10 +991,8 @@ class Session:
         from .sensor import Sensor, batch_of, body_seen, profile_of, sun_seen
 
         spec = {"profile": spec} if isinstance(spec, str) else dict(spec)
-        known = {"profile", "changes", "seed", "omega_cam", "exposure_s", "sun_light",
-                 "body_light", "target_mask"}  # fmt: skip
-        if set(spec) - known:
-            raise ValueError(f"sensor: unknown {sorted(set(spec) - known)}")
+        if set(spec) - SENSOR_KEYS:
+            raise ValueError(f"sensor: unknown {sorted(set(spec) - SENSOR_KEYS)}")
         name = str(req.get("sequence", ""))
         made = json.dumps([spec.get("profile", "navcam"), spec.get("changes"), spec.get("seed", 0),
                            np.asarray(camera.K).tolist(), camera.width, camera.height],

@@ -133,6 +133,9 @@ def test_a_request_carries_the_presets_sensor():
         assert sensor_request(same) is same
     with pytest.raises(ValueError, match="no sensor to change"):
         sensor_request({"profile": "observer_1080p", "changes": {"bits": 10}})
+    for name in ("observer_1080p", "proximity_wide"):
+        with pytest.raises(ValueError, match="unknown.*omega"):
+            sensor_request({"profile": name, "omega": [0, 1, 0]})
     with pytest.raises(TypeError, match="width"):  # the image is the request's
         sensor_request({"profile": "proximity_wide", "changes": {"width": 10}})
 

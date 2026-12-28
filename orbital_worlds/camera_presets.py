@@ -24,6 +24,10 @@ from .sensor_profile import AutoExposure, SensorProfile, changed, ideal, navcam
 
 __all__ = ["CAMERA_PRESETS", "CameraPreset", "camera_preset", "sensor_request"]
 
+# what the `sensor` of a server's "compose" may say (`server`'s docstring)
+SENSOR_KEYS = frozenset({"profile", "changes", "seed", "omega_cam", "exposure_s", "sun_light",
+                         "body_light", "target_mask"})  # fmt: skip
+
 
 @dataclass(frozen=True)
 class CameraPreset:
@@ -118,6 +122,8 @@ def sensor_request(sensor):
         preset = CAMERA_PRESETS.get(preset)
     if not isinstance(preset, CameraPreset):
         return sensor
+    if set(spec) - SENSOR_KEYS:
+        raise ValueError(f"sensor: unknown {sorted(set(spec) - SENSOR_KEYS)}")
     changes = spec.get("changes") or {}
     if preset.sensor is None:
         if changes:
