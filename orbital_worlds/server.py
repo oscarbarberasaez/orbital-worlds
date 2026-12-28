@@ -75,7 +75,8 @@ Requests ("op"):
     "exposure_s": this frame's, "sun_light": the share of the Sun that the scene's own objects
     let through (1), "body_light": the same of the bright Earth (Moon, Mars) out of the image,
     whose stray light is an estimate (1; 0 leaves it out), "target_mask": true, the engine's
-    opaque pixels as the exposure's target}.
+    opaque pixels as the exposure's target}. A camera preset's name (`camera_presets`) is its
+    sensor's, with the size and K of the request; one without a sensor is the picture.
     A sequence keeps its sensor (its exposure, its noise's count), of the last 32 sequences; a
     frame with "dt" 0 starts an episode, and so does a change of profile, seed, size or K.
     "png" is of 16 bits, "raw" the DN ("format" "dn16", or "dn32f" without `quantise` or over
@@ -127,6 +128,8 @@ from concurrent.futures import wait as wait_futures
 from pathlib import Path
 
 import numpy as np
+
+from .camera_presets import sensor_request
 
 PROTOCOL = 2
 # pixels the opaque part of the frame before is eroded by, for the "earth" that follows: the
@@ -911,8 +914,9 @@ class Session:
         else:
             self.hidden.pop(key, None)
             self.hidden_host.pop(key, None)
-        if req.get("sensor") is not None:
-            answer, image = self._sense(req, composed, camera, alpha)
+        spec = sensor_request(req.get("sensor"))
+        if spec is not None:
+            answer, image = self._sense(req, spec, composed, camera, alpha)
             answer["earth_reused"] = reused
             stages("sensor")
             payload = self._sent(req, answer, image)
@@ -979,14 +983,13 @@ class Session:
             answer["profile"] = {"read": self.read_ms, **stages.times, **stages.extra}
         return answer, payload
 
-    def _sense(self, req, composed, camera, alpha):
-        """What the sensor of the request's camera reads of the composition: (the answer, the DN
-        (H, W, C) on the host)."""
+    def _sense(self, req, spec, composed, camera, alpha):
+        """What the sensor `spec` of the request's camera reads of the composition: (the answer, the
+        DN (H, W, C) on the host)."""
         import torch
 
         from .sensor import Sensor, batch_of, body_seen, profile_of, sun_seen
 
-        spec = req["sensor"]
         spec = {"profile": spec} if isinstance(spec, str) else dict(spec)
         known = {"profile", "changes", "seed", "omega_cam", "exposure_s", "sun_light",
                  "body_light", "target_mask"}  # fmt: skip
