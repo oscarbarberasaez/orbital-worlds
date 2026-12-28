@@ -30,6 +30,7 @@ from pathlib import Path
 import numpy as np
 
 from ._host import ask_full_speed
+from .camera_presets import sensor_request
 
 __all__ = ["EarthServer", "EarthLightLoop", "EngineSession"]
 
@@ -598,6 +599,7 @@ class EarthServer:
         returned handle to collect the composed result (same dict as `compose`). Allows 1-frame
         pipelining where the engine renders the next frame while the server finishes composing."""
         t_in = time.perf_counter()
+        sensor = sensor_request(sensor)
         if self.protocol < 2:  # a server of the first protocol: the whole frame, a PNG
             earth, bbox, reply, premultiplied = None, None, "png", False
         earth_ticket = self._earths.pop(earth, None) if earth is not None else None
@@ -736,7 +738,9 @@ class EarthServer:
           picture, e.g. "navcam" or {"profile": "navcam", "omega_cam": [0, 0.01, 0]} (the server's
           docstring, docs/sensor.md). With "raw" it comes back as "dn", (H, W, 1 or 3) uint16
           (float32 without `quantise`), and its exposure, black level and saturation in "sensor";
-          there is no "white". None: the picture.
+          there is no "white". None: the picture. A camera preset (`CameraPreset` or its name,
+          here or as the "profile") stands for its sensor, or for None if it has none; its size
+          and `K` are not taken from it: give `preset.K`, `preset.width` and `preset.height`.
 
         Returns {"png": bytes or None, "rgb": array or None, "white", "out", ...}."""
         return self.compose_async(

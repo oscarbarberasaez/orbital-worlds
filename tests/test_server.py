@@ -14,6 +14,7 @@ import pytest
 torch = pytest.importorskip("torch")
 cv2 = pytest.importorskip("cv2")
 
+from orbital_worlds.camera_presets import camera_preset  # noqa: E402
 from orbital_worlds.client import EarthServer, covered_box  # noqa: E402
 from orbital_worlds.stage import StageFrame, look_at_gl  # noqa: E402
 
@@ -721,5 +722,43 @@ def test_a_sensor_is_its_cameras_alone(tmp_path, device):
                 compose(server, target(), sequence=5, dt=0.1, sensor={"changes": {"zoom": 1}})
         with pytest.raises(RuntimeError, match="unknown"):
             compose(server, target(), sensor={"profile": "navcam", "noise": 3})
+    finally:
+        server.close()
+
+
+def test_a_camera_preset_is_its_sensor_or_the_picture(tmp_path):
+    server = start(tmp_path)
+
+    def raw(sensor, client=True):
+        """The answer to a new camera, the preset resolved by the client or sent by its name."""
+        if client:
+            return compose(server, target(), reply="raw", sensor=sensor)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr("orbital_worlds.client.sensor_request", lambda given: given)
+            return compose(server, target(), reply="raw", sensor=sensor)
+
+    try:
+        plain = raw(None)
+        for observer in ("observer_1080p", camera_preset("observer_wide_720p")):
+            view = raw(observer)
+            assert np.array_equal(view["rgb"], plain["rgb"]) and view["white"] == plain["white"]
+            assert "sensor" not in view and "dn" not in view
+        # (without noise: the frames of two episodes are then the same)
+        still = {"shot_noise": False, "read_noise": False, "fixed_pattern": False}
+        profile = raw({"profile": "navcam", "changes": still})
+        for given in ({"profile": "proximity_wide", "changes": still},
+                      camera_preset("proximity_wide", **still)):  # fmt: skip
+            assert np.array_equal(raw(given)["dn"], profile["dn"])
+        by_name = raw({"profile": "proximity_wide", "changes": still}, client=False)
+        assert np.array_equal(by_name["dn"], profile["dn"])
+        assert raw("proximity_wide_rgb")["dn"].shape == (HEIGHT, WIDTH, 3)
+        # its exposure goes on through a sequence
+        steps = [compose(server, target(), sequence="wrist", dt=0.1, reply="raw",
+                         sensor="proximity_wide")["sensor"]["step"] for _ in range(3)]  # fmt: skip
+        assert steps == [0, 1, 2]
+        # a request in JSON alone, without this client
+        with pytest.raises(RuntimeError, match="no sensor to change"):
+            raw({"profile": "observer_1080p", "changes": {"bits": 10}}, client=False)
+        assert raw("navcam")["dn"].dtype == np.uint16  # (the server goes on)
     finally:
         server.close()

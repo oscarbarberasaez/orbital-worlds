@@ -4,6 +4,21 @@ All notable changes to orbital-worlds. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Cameras by name** ([docs/sensor.md](docs/sensor.md#cameras-by-name)): `camera_preset(name,
+  **overrides)` and `CAMERA_PRESETS` give an image's size, field of view and sensor
+  (`navcam_narrow`, `proximity_wide`, `proximity_wide_rgb`, `ideal_linear`), or no sensor for a view
+  to look at (`observer_1080p`, `observer_wide_720p`). `compose(sensor=)` takes them too. Their
+  figures are nominal, not a product's.
+
+### Changed
+
+- `SensorProfile`, `AutoExposure`, `navcam`, `ideal` and `profile_of` no longer need PyTorch
+  (`orbital_worlds.sensor_profile`); `orbital_worlds.sensor` has them as before.
+
 ## [2.2.0] - 2026-12-26
 
 The camera's optics and sensor. The Earth, the Moon and Mars are drawn as in 2.1.0, and its products

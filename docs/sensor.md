@@ -86,6 +86,60 @@ navcam(auto_exposure=None, exposure_s=1e-3)            # a fixed exposure
 of all: put in those of the data sheet and of the camera's calibration before drawing conclusions
 about a real one.
 
+## Cameras by name
+
+A camera preset (`orbital_worlds.camera_presets`) is an image's size, its horizontal field of view
+and its sensor, or none for a view to look at:
+
+| Preset | Image | Field of view | Sensor |
+|---|---|---|---|
+| `navcam_narrow` | 1024 x 1024 | 20° | `navcam()`, its exposure set for a far target of 3 pixels or more |
+| `proximity_wide` | 1280 x 960 | 70° | `navcam()` |
+| `proximity_wide_rgb` | 1280 x 960 | 70° | `navcam(mono=False)` |
+| `ideal_linear` | 1024 x 1024 | 40° | `ideal()` |
+| `observer_1080p` | 1920 x 1080 | 50° | None: a picture, through the camera look |
+| `observer_wide_720p` | 1280 x 720 | 80° | None: the same |
+
+**Nominal figures, representative of each kind of camera, not a flight camera's data sheet**: the
+warning above holds for their sizes and fields of view too.
+
+```python
+from orbital_worlds import CAMERA_PRESETS, camera_preset
+
+preset = camera_preset("proximity_wide")               # list(CAMERA_PRESETS): their names
+camera = preset.looking_at(position, target)           # or preset.camera(position, rotation)
+radiance = renderer.render(camera, when, as_tensor=True)
+sensor = preset.make_sensor(num_envs=1, k_rgb=renderer.camera_model.k)     # None for an observer
+if sensor is None:
+    image = renderer.to_srgb(radiance, camera, when)   # the picture
+else:
+    frame = sensor.capture(batch_of(radiance))         # what the sensor reads
+```
+
+(with the Sun and the motion in `capture`, as at the top). Changes make another preset, and the one
+of the catalogue stays: its own fields and the sensor's together, by their names.
+
+```python
+camera_preset("proximity_wide", width=640, height=480, motion_blur=False)
+camera_preset("proximity_wide", auto_exposure=None, exposure_s=1e-3)       # a fixed exposure
+camera_preset("navcam_narrow", sensor=None)            # the same view as a picture
+camera_preset("observer_1080p").scaled(0.5)            # 960 x 540, the same view
+```
+
+A change of size or of field of view leaves the sensor's figures as they are, `pixel_um` and
+`f_number` among them, and `min_lit` is a share of the image: at another size it is another number
+of pixels.
+
+`compose(sensor=)` takes a preset, or its name, for its sensor; the observers' are the picture, as
+with `None`. The size and `K` are still arguments, for the engine draws with them:
+
+```python
+server.compose(pose, preset.K, preset.width, preset.height, ..., sensor=preset)
+server.compose(..., sensor={"profile": preset, "omega_cam": [0.0, 0.01, 0.0]})
+```
+
+The presets need NumPy alone, as the client does; `make_sensor` needs PyTorch.
+
 ## The stages
 
 | Stage | Model | Switch |
